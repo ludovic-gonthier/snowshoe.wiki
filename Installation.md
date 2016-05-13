@@ -1,16 +1,21 @@
 # Installation
 
-There is three ways to install **SnowShoe**:
+## Requirements 
 
- - [From scratch](#from-scratch)
- - [Using Docker](#from-docker)
- - [Using Heoroku](#from-heroku)
+Either: 
 
-After installing the application, take care to:
- - Set the correct [environment variables](Environment_variables)
- - Create a [github application](Github_application)
+ - Node 6.0.0
+ - A working Redis
+ - A working RabbitMQ
 
-### From scratch
+Or:
+
+ - Docker Engine
+ - Docker Compose
+
+## Instructions
+
+**Repo**
 
 First clone the repo:
 
@@ -18,11 +23,13 @@ First clone the repo:
 git clone git@github.com:ludovic-gonthier/snowshoe.git
 ```
 
-If you do not have NodeJS installed yet, we recommend you use [Nvm](https://github.com/creationix/nvm) :
+**NodeJS via NVM**
+
+If you do not have NodeJS installed yet, we recommend you use [Node Version Management](https://github.com/creationix/nvm) :
 
 ``` sh
 cd snowshoe
-wget -qO- https://raw.githubusercontent.com/creationix/nvm/v0.25.0/install.sh | bash
+wget -qO- https://raw.githubusercontent.com/creationix/nvm/v0.31.0/install.sh | bash
 
 ## Install the correct node version
 nvm install
@@ -30,39 +37,75 @@ nvm install
 nvm use
 ```
 
+**Dependencies**
+
 Then install the project dependencies:
 
 ``` sh
 npm install
 ```
 
+**Project configuration**
+
 Create a [Github application](Github_application)
+
 Set the correct [environment variables](Environment_variables)
 
-And then lauch the application:
+Edit the project configuration file to set other configuration like Pull Request polling interval, rabbitmq connection retry...
+
+**Launching application**
+
+First build the client code:
 ```
-# from the root directory, launch the default task
-./node_modules/.bin/gulp
-```
-
-The default gulp task launches the `clean`, `reactify` and `server` tasks in that order.
-
-### From Docker
-
-*Still under construction*
-
-A Docker image is automatically built with the last version of the master branch.
-You can run your container directly from this image:
-
-```
-docker build -t ludovic-gonthier/snowshoe .
-docker run -ti -p "8081:8080" -e "GITHUB_CLIENT_ID=$GITHUB_CLIENT_ID" -e "GITHUB_CLIENT_SECRET=$GITHUB_CLIENT_SECRET" -e "SERVER_HOST=localhost:8081" ludovic-gonthier/snowshoe
+npm run build # To build the client code
 ```
 
-### From Heroku
+If you have an access to a Redis and a RabbitMQ:
+```
+npm run worker # Run one instance of a rabbitmq consumer worker
+npm run start # Start the application server
 
-You can deploy a sandbox or production instance using the following button.
+```
 
-[![Deploy](https://www.herokucdn.com/deploy/button.png)](https://heroku.com/deploy)
+Else use docker:
+```
+docker-compose up
+```
 
-Once it is created update the [environment variables](Environment_variables) on heroku configuration page.
+## Development
+
+Snowshoe application uses **docker-compose** to ease development environment.
+
+If you want to easily start an application, simply run the following command:
+
+```
+docker-compose up
+```
+
+This will launch a redis, a rabbit-mq, a snowshoe worker and the snowshoe application.
+
+Build the client code:
+
+```
+npm run build:development # Build and watch the client code
+```
+
+Then you can begin to code! 
+
+**RabbitMQ:**
+
+The rabbit-mq is launched with the management plugin already plugged, so you can access the queue dashboards on the URL `http://127.0.0.1:15672`.
+
+The credentials to enter once on the management page are:
+- Username: guest
+- Password: guest
+
+**Redis:**
+
+To access the redis-cli inside the container, run the following command: 
+```
+docker-compose run redis redis-cli -h redis
+```
+
+- The redis DB 1 stores the Github API cache.
+- The redis DB 2 stores the Session tokens.
