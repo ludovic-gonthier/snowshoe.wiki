@@ -72,6 +72,13 @@ Else use docker:
 docker-compose up
 ```
 
+If you want to use [forever](https://github.com/foreverjs/forever) to launch the app:
+
+```
+forever start --uid "snowshoe-worker" -c "./node_modules/babel-cli/bin/babel-node.js" -a worker/index.js
+forever start --uid "snowshoe" -c "./node_modules/babel-cli/bin/babel-node.js" -a server/application.js
+```
+
 ## Development
 
 Snowshoe application uses **docker-compose** to ease development environment.
